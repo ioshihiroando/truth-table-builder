@@ -38,12 +38,12 @@ size_t find_fictitious_variables(
 
 void print_fictitious_variables(
     const TruthTable *table,
-    const int *fictititons_variables,
+    const int *fictititous_variables,
     const size_t last_fictitious_variable) {
     printf("Фиктивные перменные: ");
 
     for (size_t i = 0; i < last_fictitious_variable; i++) {
-        if (fictititons_variables[i] == 1) {
+        if (fictititous_variables[i] == 1) {
             printf(BLUE "%c" RESET, table->variables[i]);
         } else {
             continue;

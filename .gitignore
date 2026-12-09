@@ -5,9 +5,11 @@
 
 # Debug files
 *.pdb
+cmake-build-*/
 
 # VS Code
 .vscode/
+.idea/
 
 # Temporary files
 *.tmp

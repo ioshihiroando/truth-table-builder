@@ -23,7 +23,7 @@ char *read_file (const char *path) {
 
     int sym;
     while ((sym = fgetc(file)) != EOF) {
-        if ((char)sym == ' ') {
+        if ((char)sym == ' ' || (char)sym == '\t' || (char)sym == '\n' || (char)sym == '\r') {
             continue;
         }
 

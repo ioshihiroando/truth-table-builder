@@ -10,7 +10,7 @@ size_t find_fictitious_variables(
 
 void print_fictitious_variables(
     const TruthTable *table,
-    const int *fictititons_variables,
+    const int *fictititous_variables,
     const size_t last_fictitious_variable);
 
 #endif

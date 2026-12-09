@@ -8,8 +8,10 @@
 #include "truth-table.h"
 #include "normal-forms.h"
 #include "fictitious-variables.h"
+#include "bases.h"
+#include "colors.h"
 
-int main(int argc, char *argv[]) {
+int main(const int argc, char *argv[]) {
     /*
     argc - количество аргументов командной строки
     argv - массив значений аргументов командной строки
@@ -54,27 +56,80 @@ int main(int argc, char *argv[]) {
     print_truth_table(&table, formula);
 
     if (var_count == 0) {
-        printf("Формула не содержит переменные, невозможно построить СДНФ и СКНФ.\n");
-        free(table.results);
-        free(rpn.data);
-        free(formula);
-        return 0;
-    }
-
-    print_sdnf(&table);
-    print_sknf(&table);
-
-    int fictititons_variables[26]; 
-    size_t last_fictitious_variable = find_fictitious_variables(&table, fictititons_variables);
-    
-    if (last_fictitious_variable) {
-        print_fictitious_variables(
-            &table,
-            fictititons_variables,
-            last_fictitious_variable
-        );
-    } else {
+        printf("Формула не содержит переменные, невозможно построить СДНФ и СКНФ.\n\n");
         printf("Фиктивных переменных нет.\n\n");
+
+        printf("Вывод через базис {&, |, !}:\n");
+        if (table.results[0] == 0) {
+            printf(GREEN "X" RESET " & " RED "!X" RESET"\n");
+        } else {
+            printf(GREEN "X" RESET " | " RED "!X" RESET"\n");
+        }
+
+        printf("Вывод через базис {#}:\n");
+        if (table.results[0] == 0) {
+            printf(BLUE"X"RESET" # ("BLUE"X"RESET" # "BLUE"X"RESET")\n");
+        } else {
+            printf("("BLUE"X"RESET" # ("BLUE"X"RESET" # "BLUE"X"RESET")) # "
+                "("BLUE"X"RESET" # ("BLUE"X"RESET" # "BLUE"X"RESET"))\n");
+        }
+
+        printf("Вывод через базис {/}:\n");
+        if (table.results[0] == 0) {
+            printf("("BLUE"X"RESET" / ("BLUE"X"RESET" / "BLUE"X"RESET")) / "
+                "("BLUE"X"RESET" / ("BLUE"X"RESET" / "BLUE"X"RESET"))\n");
+        } else {
+            printf(BLUE"X"RESET" / ("BLUE"X"RESET" / "BLUE"X"RESET")\n");
+        }
+
+        printf("Вывод через базис {^, &, 1}:\n");
+        if (table.results[0] == 0) {
+            printf(BLUE"1"RESET" ^ "BLUE "1"RESET"\n");
+        } else {
+            printf(BLUE"1"RESET"\n");
+        }
+
+    } else {
+        print_sdnf(&table);
+        print_sknf(&table);
+
+        int fictititons_variables[26] = {0};
+        size_t last_fictitious_variable = find_fictitious_variables(&table, fictititons_variables);
+
+        if (last_fictitious_variable) {
+            print_fictitious_variables(
+                &table,
+                fictititons_variables,
+                last_fictitious_variable
+            );
+        } else {
+            printf("Фиктивных переменных нет.\n\n");
+        }
+
+        Imps prime_imps = {0};
+
+        if (find_simple_implicants(&table, &prime_imps)) {
+            free(table.results);
+            free(rpn.data);
+            free(formula);
+            return 1;
+        }
+
+        print_dnf(&prime_imps, variables, var_count);
+
+        print_nor(&prime_imps, variables, var_count);
+
+        print_nand(&prime_imps, variables, var_count);
+
+        if (print_zhegalkin(table.results, variables, var_count)) {
+            free(prime_imps.implicants);
+            free(table.results);
+            free(rpn.data);
+            free(formula);
+            return 1;
+        }
+
+        free(prime_imps.implicants);
     }
 
     free(table.results);

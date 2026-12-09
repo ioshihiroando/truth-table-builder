@@ -63,10 +63,10 @@ void print_sknf(const TruthTable *table) {
 
         printf(RESET "(");
         for (size_t j = 0; j < table->var_count; j++) {
-            if (((i >> (table->var_count - j - 1)) & 1) == 1) {
-                printf(GREEN "%c", table->variables[j]);
+            if (((i >> (table->var_count - j - 1)) & 1) == 0) {
+                printf(RED "%c", table->variables[j]);
             } else {
-                printf(RED "!%c", table->variables[j]);
+                printf(GREEN "!%c", table->variables[j]);
             }
 
             if (j != (table->var_count - 1)) {
